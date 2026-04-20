@@ -1,0 +1,42 @@
+{
+  "info": {
+    "_postman_id": "0a82b63a-9b7b-4a24-9f68-2f0d8a8f7c21",
+    "name": "POST /api/users",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "POST /api/users",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"ana@acme.com\",\n  \"passwordHash\": \"hash_super_seguro\",\n  \"fullName\": \"Ana Pérez\",\n  \"status\": \"ACTIVE\"\n}\n",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/users",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "users"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "try {",
+              "  const json = pm.response.json();",
+              "  const id = json?.data?.id;",
+              "  if (id) pm.environment.set('userId', id);",
+              "} catch (e) {}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
+

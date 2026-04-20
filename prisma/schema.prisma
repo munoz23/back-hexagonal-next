@@ -1,0 +1,156 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum TokenStatus {
+  ACTIVE
+  SPENT
+  EXPIRED
+}
+
+enum ModelStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum SkillStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  password_hash String
+  full_name     String
+  status        UserStatus     @default(ACTIVE)
+  created_at    DateTime       @default(now())
+  updated_at    DateTime       @updatedAt
+
+  providers   UserProvider[]
+  api_keys    ApiKey[]
+  tokens      Token[]
+  user_models UserModel[]
+  user_skills UserSkill[]
+
+  @@map("users")
+}
+
+model UserProvider {
+  id               String   @id @default(cuid())
+  user_id          String
+  provider         String
+  provider_user_id String
+  email            String?
+  avatar_url       String?
+  created_at       DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([provider, provider_user_id])
+  @@index([user_id])
+  @@map("user_providers")
+}
+
+model ApiKey {
+  id           String   @id @default(cuid())
+  user_id      String
+  api_key      String   @unique
+  name         String
+  is_active    Boolean  @default(true)
+  created_at   DateTime @default(now())
+  last_used_at DateTime?
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("api_keys")
+}
+
+model Token {
+  id             String      @id @default(cuid())
+  user_id        String
+  amount         Int
+  type           String
+  status         TokenStatus @default(ACTIVE)
+  reference      String?
+  reference_extra String?
+  created_at     DateTime    @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@map("tokens")
+}
+
+model Model {
+  id             String      @id @default(cuid())
+  name           String      @unique
+  description    String
+  price_per_unit Int
+  status         ModelStatus @default(ACTIVE)
+  created_at     DateTime    @default(now())
+  updated_at     DateTime    @updatedAt
+
+  user_models UserModel[]
+
+  @@map("models")
+}
+
+model Skill {
+  id             String      @id @default(cuid())
+  name           String      @unique
+  description    String
+  price_per_unit Int
+  status         SkillStatus @default(ACTIVE)
+  created_at     DateTime    @default(now())
+  updated_at     DateTime    @updatedAt
+
+  user_skills UserSkill[]
+
+  @@map("skills")
+}
+
+model UserModel {
+  id         String   @id @default(cuid())
+  user_id    String
+  model_id   String
+  created_at DateTime @default(now())
+
+  user  User  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  model Model @relation(fields: [model_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, model_id])
+  @@index([user_id])
+  @@index([model_id])
+  @@map("user_models")
+}
+
+model UserSkill {
+  id         String   @id @default(cuid())
+  user_id    String
+  skill_id   String
+  created_at DateTime @default(now())
+
+  user  User  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skill_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, skill_id])
+  @@index([user_id])
+  @@index([skill_id])
+  @@map("user_skills")
+}
